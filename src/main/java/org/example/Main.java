@@ -1,7 +1,23 @@
 package org.example;
 import javax.swing.*;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 public class Main {
     static void main() {
+        List<String> domainsToBlock = Arrays.asList(
+                "youtube.com",
+                "://youtube.com",
+                "://youtube.com",
+                "youtu.be",
+                "instagram.com/",
+                "x.com"
+        );
         SwingUtilities.invokeLater( () -> {
             JFrame frame = new JFrame();
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -12,6 +28,24 @@ public class Main {
             panel.add(enter);
             panel.add(goal);
             JButton start = new JButton("Start Work");
+            start.addActionListener((e) -> {
+                try {
+                    Path path = Path.of("C:\\Windows\\System32\\drivers\\etc\\hosts");
+                    List<String> lines = Files.readAllLines(path);
+                    List<String> app = new ArrayList<>();
+                    for(String domain :domainsToBlock){
+                        if(!lines.contains("127.0.0.1 " + domain)){
+                            app.add("127.0.0.1 "  + domain);
+                        }
+                    }
+                    Files.write(path,app, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                    enter.setText("Working on: ");
+                    goal.setEnabled(false);
+                } catch (IOException ex) {
+                    throw new RuntimeException(ex);
+                }
+
+            });
             panel.add(start);
             frame.add(panel);
             frame.setVisible(true);
