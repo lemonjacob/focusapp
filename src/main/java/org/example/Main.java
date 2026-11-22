@@ -7,6 +7,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class Main {
     static void main() {
@@ -18,6 +19,8 @@ public class Main {
                 "instagram.com/",
                 "x.com"
         );
+        AtomicReference<Boolean> block = new AtomicReference<>(false);
+        Boolean win = System.getProperty("os.name").toLowerCase().contains("win");
         SwingUtilities.invokeLater( () -> {
             JFrame frame = new JFrame();
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -30,10 +33,15 @@ public class Main {
             JButton start = new JButton("Start Work");
             start.addActionListener((e) -> {
                 try {
-                    Path path = Path.of("C:\\Windows\\System32\\drivers\\etc\\hosts");
+                    Path path;
+                    if (win){
+                        path = Path.of("C:\\Windows\\System32\\drivers\\etc\\hosts");
+                    }else{
+                        path = Path.of("/etc/hosts");
+                    }
                     List<String> lines = Files.readAllLines(path);
                     List<String> app = new ArrayList<>();
-                    for(String domain :domainsToBlock){
+                    for(String domain : domainsToBlock){
                         if(!lines.contains("127.0.0.1 " + domain)){
                             app.add("127.0.0.1 "  + domain);
                         }
@@ -41,6 +49,7 @@ public class Main {
                     Files.write(path,app, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
                     enter.setText("Working on: ");
                     goal.setEnabled(false);
+                    block.set(true);
                 } catch (IOException ex) {
                     throw new RuntimeException(ex);
                 }
