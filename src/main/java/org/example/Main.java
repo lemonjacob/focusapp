@@ -41,15 +41,39 @@ public class Main {
                     }
                     List<String> lines = Files.readAllLines(path);
                     List<String> app = new ArrayList<>();
-                    for(String domain : domainsToBlock){
-                        if(!lines.contains("127.0.0.1 " + domain)){
-                            app.add("127.0.0.1 "  + domain);
+                    if(!block.get()){
+                        for(String domain : domainsToBlock){
+                            if(!lines.contains("127.0.0.1 " + domain)){
+                                app.add("127.0.0.1 "  + domain);
+                            }
                         }
+                        Files.write(path,app, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                        enter.setText("Working on: ");
+                        goal.setEnabled(false);
+                        block.set(true);
+                    }else{
+
+                        for(String line : lines){
+                            Boolean t = false;
+                            for(String domain : domainsToBlock){
+                                if(line.contains(domain)){
+                                    t=true;
+                                    break;
+                                }
+
+                            }
+                            if(!t){
+                                app.add(line);
+                            }
+
+                        }
+                        Files.write(path,app,StandardOpenOption.TRUNCATE_EXISTING);
+                        goal.setEnabled(true);
+                        block.set(false);
+                        enter.setText("Enter a goal");
+
                     }
-                    Files.write(path,app, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-                    enter.setText("Working on: ");
-                    goal.setEnabled(false);
-                    block.set(true);
+
                 } catch (IOException ex) {
                     throw new RuntimeException(ex);
                 }
