@@ -11,16 +11,21 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class Main {
-    static void main() {
+    static void main() throws IOException {
         //Startup
-        List<String> domainsToBlock = Arrays.asList(
-                "youtube.com",
-                "://youtube.com",
-                "www.youtube.com",
-                "youtu.be",
-                "instagram.com/",
-                "x.com"
-        );
+        List<String> domainsToBlock;
+        if(Files.exists(Path.of("block.txt"))){
+            domainsToBlock = Files.readAllLines(Path.of("block.txt"));
+        }else{
+            domainsToBlock = Arrays.asList(
+                    "youtube.com",
+                    "://youtube.com",
+                    "www.youtube.com",
+                    "youtu.be",
+                    "instagram.com/",
+                    "x.com"
+            );
+        }
         AtomicReference<Boolean> block = new AtomicReference<>(false);
         long p = 0;
         AtomicLong startTime = new AtomicLong();
@@ -64,6 +69,11 @@ public class Main {
                         }
                         //Uses append command to file to ensure any parts that the user maually added is not touched.
                         Files.write(path, needsAppAdd, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                        if(win){
+                            ProcessBuilder pb = new ProcessBuilder("ipconfig.exe" , "/flushdns");
+                            pb.redirectErrorStream(true);
+                            pb.start();
+                        }
                         enter.setText("Working on: ");
                         goal.setEnabled(false);
                         block.set(true);
