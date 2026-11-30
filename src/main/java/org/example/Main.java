@@ -20,10 +20,10 @@ public class Main {
         }else{
             domainsToBlock = Arrays.asList(
                     "youtube.com",
-                    "://youtube.com",
+                    "youtube.com",
                     "www.youtube.com",
                     "youtu.be",
-                    "instagram.com/",
+                    "instagram.com",
                     "x.com"
             );
         }
@@ -50,60 +50,68 @@ public class Main {
                 clock.setText(formatTime(time));
             });
             start.addActionListener((e) -> {
-                try {
-                    Path path;
-                    if (win){
-                        path = Path.of("C:\\Windows\\System32\\drivers\\etc\\hosts");
-                    }else{
-                        path = Path.of("/etc/hosts");
-                    }
-                    List<String> lines = Files.readAllLines(path);
-                    List<String> needsAppAdd = new ArrayList<>();
-                    if(!block.get()){
-                        //blocks domains
-                        startTime.set(System.currentTimeMillis());
-                        timer.start();
-                        for(String domain : domainsToBlock){
-                            if(!lines.contains("127.0.0.1 " + domain)){
-                                needsAppAdd.add("127.0.0.1 "  + domain + "   #javaApp");
+                        try {
+                            Path path;
+                            if (win) {
+                                path = Path.of("C:\\Windows\\System32\\drivers\\etc\\hosts");
+                            } else {
+                                path = Path.of("/etc/hosts");
                             }
-                        }
-                        //Uses append command to file to ensure any parts that the user maually added is not touched.
-                        Files.write(path, needsAppAdd, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-                        if(win){
-                            ProcessBuilder pb = new ProcessBuilder("ipconfig.exe" , "/flushdns");
-                            pb.redirectErrorStream(true);
-                            pb.start();
-                        }
-                        enter.setText("Working on: ");
-                        goal.setEnabled(false);
-                        block.set(true);
-                        start.setText("Stop Work!");
-                    }else{
-                        //unblocks domains
-                        timer.stop();
-                        for(String line : lines){
-                            if(line.contains("#javaApp")){
-                                needsAppAdd.add(line);
-                            }
+                            List<String> lines = Files.readAllLines(path);
+                            List<String> needsAppAdd = new ArrayList<>();
+                            if (!block.get()) {
+                                //blocks domains
+                                startTime.set(System.currentTimeMillis());
+                                timer.start();
+                                for (String domain : domainsToBlock) {
+                                    if (!lines.contains("127.0.0.1 " + domain)) {
+                                        needsAppAdd.add("127.0.0.1 " + domain + "   #javaApp");
+                                    }
+                                }
+                                //Uses append command to file to ensure any parts that the user maually added is not touched.
+                                Files.write(path, needsAppAdd, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                                if (win) {
+                                    ProcessBuilder pb = new ProcessBuilder("ipconfig.exe", "/flushdns");
+                                    pb.redirectErrorStream(true);
+                                    pb.start();
+                                }
+                                enter.setText("Working on: ");
+                                goal.setEnabled(false);
+                                block.set(true);
+                                start.setText("Stop Work!");
+                            } else {
+                                //unblocks domains
+                                timer.stop();
+                                for (String line : lines) {
+                                    if (!line.contains("#javaApp")) {
+                                        needsAppAdd.add(line);
+                                    }
+
+                                }
+                                //Deletes only lines added by this needsAppAdd.
+                                Files.write(path, needsAppAdd, StandardOpenOption.TRUNCATE_EXISTING);
+                                String hist = "worked on " + goal.getText() + " for " + clock.getText();
+                                Path histPath = Path.of("./history.txt");
+                                if (!Files.exists(histPath)) {
+                                    Files.createFile(histPath);
+                                }
+                                Files.writeString(histPath, hist, StandardOpenOption.APPEND);
+                                goal.setEnabled(true);
+                                block.set(false);
+                                enter.setText("Enter a goal");
+                                start.setText("Start Work");
+                                if (win) {
+                                    ProcessBuilder pb = new ProcessBuilder("ipconfig.exe", "/flushdns");
+                                    pb.redirectErrorStream(true);
+                                    pb.start();
+                                }
 
                             }
 
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
                         }
-                        //Deletes only lines added by this needsAppAdd.
-                        Files.write(path, needsAppAdd,StandardOpenOption.TRUNCATE_EXISTING);
-                        String hist = "worked on " + goal.getText()+ "for" + clock.getText();
-                        Files.writeString(Path.of("./history.txt"), hist,StandardOpenOption.APPEND);
-                        goal.setEnabled(true);
-                        block.set(false);
-                        enter.setText("Enter a goal");
-                        start.setText("Start Work");
-
-                    } catch (IOException ex) {
-                    throw new RuntimeException(ex);
-                }
-
-            });
+                    });
             panel.add(clock);
             panel.add(start);
             frame.add(panel);
