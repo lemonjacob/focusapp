@@ -16,14 +16,14 @@ public class Main {
         List<String> domainsToBlock = Arrays.asList(
                 "youtube.com",
                 "://youtube.com",
-                "://youtube.com",
+                "www.youtube.com",
                 "youtu.be",
                 "instagram.com/",
                 "x.com"
         );
         AtomicReference<Boolean> block = new AtomicReference<>(false);
         long p = 0;
-        AtomicLong st = new AtomicLong();
+        AtomicLong startTime = new AtomicLong();
         //OS detect
         Boolean win = System.getProperty("os.name").toLowerCase().contains("win");
         SwingUtilities.invokeLater( () -> {
@@ -40,7 +40,7 @@ public class Main {
             JLabel clock = new JLabel("00:00:00.0");
 
             Timer timer = new Timer(100, e -> {
-                long time = p + (System.currentTimeMillis()- st.get());
+                long time = p + (System.currentTimeMillis()- startTime.get());
                 clock.setText(formatTime(time));
             });
             start.addActionListener((e) -> {
@@ -52,47 +52,41 @@ public class Main {
                         path = Path.of("/etc/hosts");
                     }
                     List<String> lines = Files.readAllLines(path);
-                    List<String> app = new ArrayList<>();
+                    List<String> needsAppAdd = new ArrayList<>();
                     if(!block.get()){
                         //blocks domains
-                        st.set(System.currentTimeMillis());
+                        startTime.set(System.currentTimeMillis());
                         timer.start();
                         for(String domain : domainsToBlock){
                             if(!lines.contains("127.0.0.1 " + domain)){
-                                app.add("127.0.0.1 "  + domain);
+                                needsAppAdd.add("127.0.0.1 "  + domain + "   #javaApp");
                             }
                         }
                         //Uses append command to file to ensure any parts that the user maually added is not touched.
-                        Files.write(path,app, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+                        Files.write(path, needsAppAdd, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
                         enter.setText("Working on: ");
                         goal.setEnabled(false);
                         block.set(true);
+                        start.setText("Stop Work!");
                     }else{
                         //unblocks domains
                         timer.stop();
                         for(String line : lines){
-                            Boolean t = false;
-                            for(String domain : domainsToBlock){
-                                if(line.contains(domain)){
-                                    t=true;
-                                    break;
-                                }
-
+                            if(line.contains("#javaApp")){
+                                needsAppAdd.add(line);
                             }
-                            if(!t){
-                                app.add(line);
+
                             }
 
                         }
-                        //Deletes only lines added by this app.
-                        Files.write(path,app,StandardOpenOption.TRUNCATE_EXISTING);
+                        //Deletes only lines added by this needsAppAdd.
+                        Files.write(path, needsAppAdd,StandardOpenOption.TRUNCATE_EXISTING);
                         goal.setEnabled(true);
                         block.set(false);
                         enter.setText("Enter a goal");
+                        start.setText("Start Work");
 
-                    }
-
-                } catch (IOException ex) {
+                    } catch (IOException ex) {
                     throw new RuntimeException(ex);
                 }
 

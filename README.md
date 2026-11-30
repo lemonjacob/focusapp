@@ -11,4 +11,23 @@ Create a java swing gui that edits my computer's hosts file when I indicate stud
 
 Planned Tech Stack:
 Use java swing for ui and java.io reader and writer classes for storing data.
+Hosts file path for windows is "C:\Windows\System32\drivers\etc\hosts"
+Hosts file path for Mac/Linux /etc/hosts
+Using Latest version of gradle
+
+
+How to run:
+1. Install Java
+2. Run git clone https://github.com/lemonjacob/focus
+3. cd into the cloned directory
+4. Run sudo ./gradlew run
+
+Roadmap:
+
+Y Works on Windows
+Y Works on Mac
+Y Works on Linux
+Y Clock to see how long you have worked
+
+
 
