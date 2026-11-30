@@ -1,6 +1,7 @@
 package org.example;
 import javax.swing.*;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -91,6 +92,8 @@ public class Main {
                         }
                         //Deletes only lines added by this needsAppAdd.
                         Files.write(path, needsAppAdd,StandardOpenOption.TRUNCATE_EXISTING);
+                        String hist = "worked on " + goal.getText()+ "for" + clock.getText();
+                        Files.writeString(Path.of("./history.txt"), hist,StandardOpenOption.APPEND);
                         goal.setEnabled(true);
                         block.set(false);
                         enter.setText("Enter a goal");
